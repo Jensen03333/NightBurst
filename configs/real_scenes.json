@@ -1,0 +1,369 @@
+{
+  "tau": 1.0,
+  "scenes": [
+    {
+      "id": "0127_20161107_171749_524",
+      "title": "暮色行人",
+      "category": "动态遮挡",
+      "roi": [
+        1416,
+        1932,
+        768,
+        512
+      ],
+      "display_gain": 8,
+      "points": {
+        "detail": [
+          408,
+          306
+        ],
+        "shadow": [
+          558,
+          462
+        ]
+      },
+      "flat": [
+        516,
+        446,
+        96,
+        48
+      ],
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng",
+        "payload_N007.dng",
+        "payload_N008.dng"
+      ],
+      "reference_file": "payload_N004.dng",
+      "excluded": []
+    },
+    {
+      "id": "9bf4_20150824_210544_967",
+      "title": "琴谱细字",
+      "category": "高感暗部",
+      "roi": [
+        1640,
+        696,
+        768,
+        512
+      ],
+      "display_gain": 1.5,
+      "points": {
+        "detail": [
+          264,
+          263
+        ],
+        "shadow": [
+          436,
+          378
+        ]
+      },
+      "flat": null,
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng",
+        "payload_N007.dng",
+        "payload_N008.dng",
+        "payload_N009.dng"
+      ],
+      "reference_file": "payload_N004.dng",
+      "excluded": []
+    },
+    {
+      "id": "33TJ_20150817_213745_517",
+      "title": "棕榈与落日",
+      "category": "高光边界",
+      "roi": [
+        1856,
+        2056,
+        768,
+        512
+      ],
+      "display_gain": 1,
+      "points": {
+        "detail": [
+          254,
+          155
+        ],
+        "shadow": [
+          321,
+          423
+        ]
+      },
+      "flat": null,
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng",
+        "payload_N007.dng",
+        "payload_N008.dng",
+        "payload_N009.dng"
+      ],
+      "reference_file": "payload_N004.dng",
+      "excluded": []
+    },
+    {
+      "id": "5066_20160504_181920_148",
+      "title": "手与餐叉",
+      "category": "局部运动",
+      "roi": [
+        1168,
+        1572,
+        768,
+        512
+      ],
+      "display_gain": 1,
+      "points": {
+        "detail": [
+          513,
+          130
+        ],
+        "shadow": [
+          637,
+          284
+        ]
+      },
+      "flat": null,
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng"
+      ],
+      "reference_file": "payload_N003.dng",
+      "excluded": []
+    },
+    {
+      "id": "0919_20150906_193146_584",
+      "title": "暮色野花",
+      "category": "暗部纹理",
+      "roi": [
+        784,
+        1280,
+        768,
+        512
+      ],
+      "display_gain": 8,
+      "points": {
+        "detail": [
+          352,
+          198
+        ],
+        "shadow": [
+          506,
+          115
+        ]
+      },
+      "flat": null,
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng",
+        "payload_N007.dng",
+        "payload_N008.dng",
+        "payload_N009.dng"
+      ],
+      "reference_file": "payload_N004.dng",
+      "excluded": []
+    },
+    {
+      "id": "5066_20160504_184741_899",
+      "title": "蓝色玻璃",
+      "category": "反光与细纹",
+      "roi": [
+        720,
+        530,
+        768,
+        512
+      ],
+      "display_gain": 1,
+      "points": {
+        "detail": [
+          270,
+          239
+        ],
+        "shadow": [
+          174,
+          393
+        ]
+      },
+      "flat": null,
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng"
+      ],
+      "reference_file": "payload_N003.dng",
+      "excluded": []
+    },
+    {
+      "id": "0155_20160923_180141_698",
+      "title": "石窗花纹",
+      "category": "重复结构",
+      "roi": [
+        1120,
+        1272,
+        768,
+        512
+      ],
+      "display_gain": 1.5,
+      "points": {
+        "detail": [
+          551,
+          258
+        ],
+        "shadow": [
+          361,
+          348
+        ]
+      },
+      "flat": null,
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng"
+      ],
+      "reference_file": "payload_N001.dng",
+      "excluded": []
+    },
+    {
+      "id": "0043_20160825_193900_964",
+      "title": "林梢细枝",
+      "category": "微小轮廓",
+      "roi": [
+        1256,
+        650,
+        768,
+        512
+      ],
+      "display_gain": 1,
+      "points": {
+        "detail": [
+          295,
+          229
+        ],
+        "shadow": [
+          65,
+          77
+        ]
+      },
+      "flat": [
+        20,
+        18,
+        100,
+        86
+      ],
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng"
+      ],
+      "reference_file": "payload_N001.dng",
+      "excluded": []
+    },
+    {
+      "id": "0543_20150918_191324_709",
+      "title": "山脊余晖",
+      "category": "低照静景",
+      "roi": [
+        1110,
+        778,
+        768,
+        512
+      ],
+      "display_gain": 1,
+      "points": {
+        "detail": [
+          255,
+          361
+        ],
+        "shadow": [
+          543,
+          408
+        ]
+      },
+      "flat": [
+        16,
+        12,
+        144,
+        86
+      ],
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng",
+        "payload_N007.dng"
+      ],
+      "reference_file": "payload_N003.dng",
+      "excluded": []
+    },
+    {
+      "id": "0006_20160727_200154_366",
+      "title": "红椅投影",
+      "category": "平面与斜边",
+      "roi": [
+        1030,
+        2096,
+        768,
+        512
+      ],
+      "display_gain": 1,
+      "points": {
+        "detail": [
+          363,
+          296
+        ],
+        "shadow": [
+          78,
+          395
+        ]
+      },
+      "flat": [
+        18,
+        356,
+        120,
+        100
+      ],
+      "files": [
+        "payload_N000.dng",
+        "payload_N001.dng",
+        "payload_N002.dng",
+        "payload_N003.dng",
+        "payload_N004.dng",
+        "payload_N005.dng",
+        "payload_N006.dng"
+      ],
+      "reference_file": "payload_N003.dng",
+      "excluded": []
+    }
+  ]
+}
