@@ -2,7 +2,9 @@
 
 让相机在同一曝光下连续拍八帧。路边招牌需要尽量多的有效观测，刚从行人身后露出的背景则要拒绝错误内容。这里用一组程序生成的夜景街口，沿着每个像素追到原始读数、同色重采样、噪声方差和融合权重。
 
-**第四阶段已完成**　[运动轮廓与融合速度](docs/CONTOUR.md) 的两组新合成场景均通过 10 项预设检查。R2 相对 R1 的轮廓噪声降低 11.91% 和 10.09%，完整融合分别快 3.53 倍和 3.35 倍。夜市场景的轮廓偏差增大 3.53%。实拍鞋面点仍有偏紫，原工作台继续默认使用 E7。
+**第五阶段已完成**　[轻量网络 E8](docs/LEARN.md) 经过本机训练和独立重训，两个新场景均未通过全部验收。相对 R2，默认设置下运动边缘偏差降低，暗墙噪声却高约 13%。事后直接匹配暗墙噪声后，运动边缘偏差分别高 60.74% 和 60.13%。E8 保留为实验模型，默认 E7 不变。
+
+**第四阶段对照**　[运动轮廓与融合速度](docs/CONTOUR.md) 的两组新合成场景均通过 10 项预设检查。R2 相对 R1 的轮廓噪声降低 11.91% 和 10.09%，完整融合分别快 3.53 倍和 3.35 倍。夜市场景的轮廓偏差增大 3.53%。实拍鞋面点仍有偏紫，原工作台继续默认使用 E7。
 
 **第三阶段对照**　[R1 运动区融合实验](docs/REFINE.md) 在两个独立留出的合成场景中通过一个。相对 E7，夜班电车与雨夜书店的运动区偏差分别下降 52.68% 和 39.33%，移动暗部噪声分别下降 1.77% 和 15.89%。电车未达到 5% 的预设要求，运动轮廓处波动也在增加。保留 E7 默认设置，R1 作为可复查的实验方法。
 
@@ -10,7 +12,8 @@
 
 ## 最快查看
 
-- **先看第四阶段**　双击 [NightBurst-Contour.bat](NightBurst-Contour.bat)，任意点选渡轮和夜市的轮廓，检查 E7、R1、R2 的逐帧权重。切换「手机实拍」可复查鞋面与高光。直接打开 [离线报告](results/contour/report.html) 也能检查全部图像和 42 个固定观察点。
+- **先看第五阶段**　双击 [NightBurst-Learn.bat](NightBurst-Learn.bat) 或查阅 [离线对照](results/learn/report.html)。先看「雪夜缆车」和「鼓灯巡游」的暗墙与运动边缘，向下查看为何排序插值与直接复算方向相反。「训练记录」展示初始化对照和实测耗时。「手机实拍」可以对照鞋面与饱和高光。
+- **第四阶段实验**　双击 [NightBurst-Contour.bat](NightBurst-Contour.bat)，任意点选渡轮和夜市的轮廓，检查 E7、R1、R2 的逐帧权重。切换「手机实拍」可复查鞋面与高光。直接打开 [离线报告](results/contour/report.html) 也能检查全部图像和 42 个固定观察点。
 - **第三阶段实验**　双击 [NightBurst-Refine.bat](NightBurst-Refine.bat) 或直接打开 [离线总览](results/refine/report.html)。在「夜班电车」切换「移动暗部」「平均偏差图」，再比较「雨夜书店」。进入 [实拍对照](results/refine/real/report.html) 可看鞋面同一点从 E7 的 79.4% 参考权重变为 R1 的 84.4%。
 - **手机实拍工作台**　双击 [NightBurst-Real.bat](NightBurst-Real.bat)，打开「暮色行人」，选「鞋面彩点」和 4×。9 帧连拍在该点的有效帧数只有 1.56，参考帧独占约 79.4% 权重。切到「棕榈与落日」点「饱和高光」，观察所有权重为何变成零。
 - **只看结果**　打开 [实拍离线报告](results/real/report.html)、[逐场景统计](results/real/scene_metrics.csv) 或 [插值实验](results/phase_sweep/report.html)。90 张实拍同窗对照经单次 AI 匿名观察，无独立人工评分。实拍没有干净真值，以下 PSNR 只来自合成输入。
@@ -30,6 +33,8 @@ Set-Location E:\NightBurst
 .\run.bat -m tools.verify_real
 .\run.bat -m tools.real_demo --port 0 --open
 ~~~
+
+第五阶段用 `run.bat -m learn verify` 核对证据，`run.bat -m learn verify --retrain` 还会重新训练并逐项比对冻结记录。仅重训需要可选的 [setup-e8.bat](setup-e8.bat)，本机已安装。用 `run.bat -m learn run --jobs 2` 重新测量所有 E8 对照，完整实拍部分需要之前的手机数据及第四阶段档案。详见 [第五阶段复现说明](docs/LEARN.md)。
 
 第四阶段使用 `run.bat -m contour verify` 从已有记录和输入复算。全部重跑并重新计时用 `run.bat -m contour run --jobs 2`，只重建页面用 `run.bat -m contour report`。重跑需要第二、三阶段本地数据与档案，详见 [第四阶段说明](docs/CONTOUR.md)。
 
@@ -83,6 +88,7 @@ Set-Location E:\NightBurst
 6. [交互工作台使用方法](docs/DEMO.md) 和 [面试材料](docs/INTERVIEW.md)
 7. [实拍实验、失败定位与复核](docs/REAL.md) 和 [亚像素重采样](docs/PHASE_SWEEP.md)
 8. [第三阶段 R1 与参考帧噪声](docs/REFINE.md) 和 [第四阶段 R2 与轮廓噪声](docs/CONTOUR.md)
-9. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
+9. [第五阶段轻量网络、同噪声直接比较与失败分析](docs/LEARN.md)
+10. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
 
 核心实现位于 nightburst。scene 与 synthetic 生成观测并隔离真值，sensor 和 pipeline 负责线性化与显色，align 和 fusion 实现几何与权重，dng 读取外部输入，experiment、metrics、export 和 report 生成证据。web 与 demo 只对本机提供只读查询。
