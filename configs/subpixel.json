@@ -1,0 +1,21 @@
+{
+  "version": 1, "size": [320, 192], "ref": 3, "frames": 8, "tau": 1.0,
+  "counts": [2, 4, 8], "methods": ["E0", "R2", "E8G", "FLOW", "CUBIC", "E8H"], "repeats": 12,
+  "eval_scenes": [
+    {"name": "umbrella", "title": "雨巷花伞", "role": "development", "seed": 82000, "a": 0.00105, "b": 0.000014},
+    {"name": "balloon", "title": "灯节热气球", "role": "holdout", "seed": 91000, "a": 0.00090, "b": 0.000011},
+    {"name": "courier", "title": "夜班骑手", "role": "holdout", "seed": 92000, "a": 0.00115, "b": 0.000016}
+  ],
+  "match": {"target_r2_tau": 0.625, "grid": [0.25,0.375,0.5,0.625,0.75,0.875,1,1.25,1.5,2,3,4],
+            "relative_tolerance": 0.0005, "max_iterations": 12},
+  "acceptance": {
+    "matched_edge_bias_ratio_max": 0.97, "edge_sigma_ratio_max": 1.03,
+    "motion_bias_ratio_max": 1.10, "edge_bias_ratio_max": 1.10,
+    "wall_sigma_ratio_max": 1.05, "dark_sigma_ratio_max": 1.05,
+    "edge_growth_max_px": 0.10, "contrast_ratio_min": 0.98,
+    "motion_neff_min": 1.5, "motion_ref_ge_95_rate_max": 0.40,
+    "moving_epe_ratio_max": 0.95, "static_epe_growth_max_px": 0.10,
+    "edge_sigma_vs_e8g_max": 0.99, "edge_bias_vs_e8g_max": 1.05
+  },
+  "timing": {"warmup": 1, "full_rounds": 3, "methods": ["E8G","E8H"]}
+}
