@@ -1,0 +1,5 @@
+{
+  "blocks": 4, "block_size": 12,
+  "starts": {"umbrella": 84000, "skater": 85000},
+  "count": 8, "tau": 1.0, "methods": ["E8F", "E8G"]
+}
