@@ -2,7 +2,9 @@
 
 让相机在同一曝光下连续拍八帧。路边招牌需要尽量多的有效观测，刚从行人身后露出的背景则要拒绝错误内容。这里用一组程序生成的夜景街口，沿着每个像素追到原始读数、同色重采样、噪声方差和融合权重。
 
-**第六阶段已完成**　[六参数融合模型 E8.1](docs/COMPACT.md) 在新画面「月台快车」通过 12 项，「河灯夜航」通过 11 项。相对 E8，两景暗墙噪声分别降低 11.08% 和 12.85%，本机融合加速 5.48 倍和 5.06 倍。匹配暗墙噪声后，运动边缘偏差比 R2 低 5.76% 和 6.21%。夜航默认设置的边缘噪声比 R2 高 3.74%，超过 3% 上限，继续默认使用 E7。
+**第七阶段已完成**　[运动边缘与孤立色点](docs/STEADY.md) 在两幅新画面中通过一幅。E8.2 相对 E8.1 的运动边缘噪声分别降低 0.91% 和 1.37%。雨巷花伞未达到预设的 1%，另换 48 组噪声后降幅仍为 0.93%。10 组手机实拍共 688 个色块未再触发检测，另有 649 个新增。默认保留 E7。
+
+**第六阶段对照**　[六参数融合模型 E8.1](docs/COMPACT.md) 在新画面「月台快车」通过 12 项，「河灯夜航」通过 11 项。相对 E8，两景暗墙噪声分别降低 11.08% 和 12.85%，本机融合加速 5.48 倍和 5.06 倍。匹配暗墙噪声后，运动边缘偏差比 R2 低 5.76% 和 6.21%。夜航默认设置的边缘噪声比 R2 高 3.74%，超过 3% 上限，继续默认使用 E7。
 
 **第五阶段对照**　[轻量网络 E8](docs/LEARN.md) 经过本机训练和独立重训，两个新场景均未通过全部验收。相对 R2，默认设置下运动边缘偏差降低，暗墙噪声却高约 13%。事后直接匹配暗墙噪声后，运动边缘偏差分别高 60.74% 和 60.13%。E8 保留为实验模型，默认 E7 不变。
 
@@ -14,7 +16,8 @@
 
 ## 最快查看
 
-- **先看第六阶段**　双击 [NightBurst-Compact.bat](NightBurst-Compact.bat) 或直接打开 [离线报告](results/compact/report.html)。在「月台快车」切换 E8 和 R2，选择「同噪声 · 8 帧」对照边缘偏差。切到「河灯夜航」查看默认边缘噪声超限，再到「手机实拍」检查鞋面。训练设置与本机耗时见「训练与速度」。
+- **先看第七阶段**　双击 [NightBurst-Steady.bat](NightBurst-Steady.bat) 或打开 [离线工作台](results/steady/report.html)。在「雨巷花伞」切换噪声和偏差图，在「手机实拍」选择「新增色点」或「消失色点」查看变化图。打开「复测与速度」对照四批复测和同机耗时。
+- **第六阶段实验**　双击 [NightBurst-Compact.bat](NightBurst-Compact.bat) 或直接打开 [离线报告](results/compact/report.html)。在「月台快车」切换 E8 和 R2，选择「同噪声 · 8 帧」对照边缘偏差。切到「河灯夜航」查看默认边缘噪声超限，再到「手机实拍」检查鞋面。训练设置与本机耗时见「训练与速度」。
 - **第五阶段实验**　双击 [NightBurst-Learn.bat](NightBurst-Learn.bat) 或查阅 [离线对照](results/learn/report.html)。先看「雪夜缆车」和「鼓灯巡游」的暗墙与运动边缘，向下查看为何排序插值与直接复算方向相反。「训练记录」展示初始化对照和实测耗时。「手机实拍」可以对照鞋面与饱和高光。
 - **第四阶段实验**　双击 [NightBurst-Contour.bat](NightBurst-Contour.bat)，任意点选渡轮和夜市的轮廓，检查 E7、R1、R2 的逐帧权重。切换「手机实拍」可复查鞋面与高光。直接打开 [离线报告](results/contour/report.html) 也能检查全部图像和 42 个固定观察点。
 - **第三阶段实验**　双击 [NightBurst-Refine.bat](NightBurst-Refine.bat) 或直接打开 [离线总览](results/refine/report.html)。在「夜班电车」切换「移动暗部」「平均偏差图」，再比较「雨夜书店」。进入 [实拍对照](results/refine/real/report.html) 可看鞋面同一点从 E7 的 79.4% 参考权重变为 R1 的 84.4%。
@@ -36,6 +39,8 @@ Set-Location E:\NightBurst
 .\run.bat -m tools.verify_real
 .\run.bat -m tools.real_demo --port 0 --open
 ~~~
+
+第七阶段用 `run.bat -m steady verify` 重算主实验、复测和手机数据。用 `run.bat -m steady run --jobs 2` 重建结果和计时，要求已有前序实拍及第六阶段河灯存档。详见 [复现说明](docs/STEADY.md)。
 
 第六阶段用 `run.bat -m compact verify` 核验存档。加 `--retrain` 可独立重训三种设置。用 `run.bat -m compact run --jobs 2` 重做实验和计时，要求已有原始实拍和前序投影。详见 [第六阶段复现说明](docs/COMPACT.md)。
 
@@ -95,6 +100,7 @@ Set-Location E:\NightBurst
 8. [第三阶段 R1 与参考帧噪声](docs/REFINE.md) 和 [第四阶段 R2 与轮廓噪声](docs/CONTOUR.md)
 9. [第五阶段轻量网络、同噪声直接比较与失败分析](docs/LEARN.md)
 10. [第六阶段紧凑融合、直接匹配和训练对照](docs/COMPACT.md) 与 [实拍复核](docs/COMPACT_PHONE.md)
-11. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
+11. [第七阶段运动边缘与孤立色点](docs/STEADY.md)、[实拍判据](docs/STEADY_PHONE.md) 与 [追加噪声复测](docs/STEADY_REPEAT.md)
+12. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
 
 核心实现位于 nightburst。scene 与 synthetic 生成观测并隔离真值，sensor 和 pipeline 负责线性化与显色，align 和 fusion 实现几何与权重，dng 读取外部输入，experiment、metrics、export 和 report 生成证据。web 与 demo 只对本机提供只读查询。
