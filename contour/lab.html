@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>NightBurst · 运动轮廓与融合速度</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header><div class="wrap flex">
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.4"/><path d="M8 5l8 14M4 22h15M9 28l7-13M24 27l-8-14M28 10H13M23 4l-7 13"/></svg>NightBurst</a>
+  <span class="kicker">04　运动轮廓与融合速度</span>
+  <nav><a href="#inspect">逐帧权重</a><a href="#quality">画质验收</a><a href="#cost">CPU 耗时</a></nav>
+</div></header>
+<main class="wrap" id="top">
+  <div class="chooser flex">
+    <div class="buttons" id="scenes" aria-label="合成场景"></div>
+    <div class="phoneSelect"><button id="real">手机实拍</button><select id="phone" aria-label="选择手机连拍"></select></div>
+    <span class="right mini" id="verdict"></span>
+  </div>
+  <div class="hero">
+    <div>
+      <div class="flex"><h1 id="title"></h1><span class="flag" id="role"></span></div>
+      <p id="spec"></p>
+    </div>
+    <div class="readings" aria-label="主要结果" id="cards"></div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section class="gallery" aria-label="同步图像对照">
+    <div class="toolbar flex">
+      <div class="buttons" id="layers" aria-label="图像类型"></div>
+      <span class="right" id="scale"></span>
+      <label id="leftBox">左图 <select id="left" aria-label="左图内容"><option value="E7">E7 原始基线</option><option value="E0">E0 单张参考</option><option value="truth">干净真值</option></select></label>
+      <button id="reset">重置</button>
+    </div>
+    <div id="photos"></div>
+    <div class="toolbar flex">
+      <div class="buttons" id="spots" aria-label="预设位置"></div>
+      <span id="xy" class="mono"></span>
+      <span class="right mini">局部倍率</span>
+      <div class="buttons" id="zoom"><button data-z="2">2×</button><button data-z="4">4×</button><button data-z="8">8×</button></div>
+    </div>
+  </section>
+  <div class="under flex"><span id="caption"></span><a href="#inspect" class="right">检查此点的权重 ↓</a></div>
+  <p class="finding" id="finding"></p>
+  <section id="inspect">
+    <div class="sectionHead flex"><h2>逐帧贡献</h2><span class="mini" id="site"></span><span class="right mini" id="live"></span></div>
+    <div class="panel" id="pixel">
+      <div id="evidence"></div>
+      <div class="scroll"><table aria-label="每帧观测和三种权重"><thead><tr><th>帧号</th><th>线性观测</th><th>方差 × 10⁶</th><th>往返误差</th><th>一致性</th><th>参考残差 z</th><th class="E7">E7 权重</th><th class="R1">R1 权重</th><th class="R2">R2 权重</th></tr></thead><tbody id="weights"></tbody></table></div>
+    </div>
+    <p class="note" id="pointNote"></p>
+  </section>
+  <section id="quality">
+    <div class="sectionHead flex"><h2 id="qualityTitle"></h2><span id="qualityNote" class="right mini"></span></div>
+    <div class="scroll panel"><table aria-label="同一场景各方法比较"><thead id="columns"></thead><tbody id="metrics"></tbody></table></div>
+    <p class="note" id="definition"></p>
+    <div class="split" id="accept">
+      <div class="panel block"><div class="flex"><h3>预设验收条件</h3><b id="score" class="right R2"></b></div><div id="rules"></div></div>
+      <div class="panel block">
+        <h3>穿过轮廓的亮度剖面</h3>
+        <div class="legend"><span>┄ 真值</span><span class="E7">● E7</span><span class="R1">● R1</span><span class="R2">● R2</span></div>
+        <svg id="profile" viewBox="0 0 560 250" role="img" aria-label="真值和三种方法的平均显色亮度曲线"></svg>
+        <p class="note" id="profileInfo"></p>
+      </div>
+    </div>
+  </section>
+  <section id="cost">
+    <div class="sectionHead flex"><h2>CPU 融合耗时</h2><span class="mini right" id="machine"></span></div>
+    <div class="split time">
+      <div class="panel block">
+        <div class="legend"><span class="E7">● E7</span><span class="R1">● R1</span><span class="R2">● R2</span><span class="right">中位数 / 毫秒</span></div>
+        <div id="times"></div>
+        <p class="note">最右列为 R1 与 R2 的中位耗时之比。每行按该场景最慢方法缩放。固定同一投影，先预热两轮，再轮换顺序测量 15 轮，包含全部权重计算。实拍速度只测了第一组。</p>
+      </div>
+      <div class="panel block">
+        <h3>从原始 DNG 到成片</h3>
+        <p class="note">暮色行人　·　9 帧　·　768 × 512 窗口　·　R2</p>
+        <div class="total"><b id="elapsed"></b> 秒</div>
+        <div id="stages"></div>
+        <p class="note">每次均重新读取并配准。总耗时和分段来自同三次执行，各自取中位数。图像回放与页面渲染时间未计入。</p>
+      </div>
+    </div>
+  </section>
+  <section id="diagnosis">
+    <div class="sectionHead flex"><h2>哪一项改变了轮廓噪声</h2><span class="mini right">已看过的两个开发场景 · 12 次同种子配对</span></div>
+    <div class="scroll panel"><table aria-label="开发场景的门控消融"><thead><tr><th>方法</th><th>电车 σ</th><th>电车轮廓偏差</th><th>电车参考权重</th><th>书店 σ</th><th>书店轮廓偏差</th><th>书店参考权重</th></tr></thead><tbody id="controls"></tbody></table></div>
+    <p class="note">在 R1 中，单独开启局部保护会使更多位置依赖参考帧。R2 用参考帧的同色邻点帮助判断跨帧一致性，输出仍只由各帧在该位置的观测组成。去掉保护时随机噪声可能更低，同时也会引入更大的平均偏差。</p>
+  </section>
+  <footer>
+    <p>留出评测包含两个程序渲染的夜景，每个场景保留一条运动轨迹。12 次噪声重复只描述同一轨迹的波动。10 组手机连拍均已在早期阶段观察过，沿用原始投影，未新增盲评。E7 保留为原工作台的默认方法。</p>
+    <p>影像取自 Hasinoff 等人（2016）的 <a href="https://www.hdrplusdata.org/dataset.html">Google HDR+ Burst Photography Dataset</a>。裁剪、配准、融合、显色与诊断图按 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 提供。</p>
+    <p>实验指纹 <code id="hash"></code></p>
+  </footer>
+</main>
+<template id="shot"><figure><figcaption class="flex"><b></b><small class="right"></small></figcaption>
+  <div class="full" role="img" tabindex="0"><img alt=""><i></i></div>
+  <div class="crop" role="img" tabindex="0"><canvas></canvas><i></i></div>
+</figure></template>
+<script id="data" type="application/json">__DATA__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>
