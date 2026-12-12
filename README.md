@@ -2,11 +2,14 @@
 
 让相机在同一曝光下连续拍八帧。路边招牌需要尽量多的有效观测，刚从行人身后露出的背景则要拒绝错误内容。这里用一组程序生成的夜景街口，沿着每个像素追到原始读数、同色重采样、噪声方差和融合权重。
 
-**第二阶段已完成**　[真实手机 RAW 验证](docs/REAL.md) 覆盖 Google HDR+ 精选集的 10 组 74 帧、9 种方法。每组固定 768 × 512 窗口，支持点击像素查看逐帧贡献。另有 [双帧插值实验](docs/PHASE_SWEEP.md) 和原有合成消融。本阶段仅用本机 CPU，未训练模型。
+**第三阶段已完成**　[R1 运动区融合实验](docs/REFINE.md) 在两个独立留出的合成场景中通过一个。相对 E7，夜班电车与雨夜书店的运动区偏差分别下降 52.68% 和 39.33%，移动暗部噪声分别下降 1.77% 和 15.89%。电车未达到 5% 的预设要求，运动轮廓处波动也在增加。保留 E7 默认设置，R1 作为可复查的实验方法。
+
+**第二阶段实拍**　[真实手机 RAW 验证](docs/REAL.md) 覆盖 Google HDR+ 精选集的 10 组 74 帧、9 种方法。每组固定 768 × 512 窗口，支持点击像素查看逐帧贡献。另有 [双帧插值实验](docs/PHASE_SWEEP.md) 和原有合成消融。本阶段仅用本机 CPU，未训练模型。
 
 ## 最快查看
 
-- **先看手机实拍**　双击 [NightBurst-Real.bat](NightBurst-Real.bat)，打开「暮色行人」，选「鞋面彩点」和 4×。9 帧连拍在该点的有效帧数只有 1.56，参考帧独占约 79.4% 权重。切到「棕榈与落日」点「饱和高光」，观察所有权重为何变成零。
+- **先看新实验**　双击 [NightBurst-Refine.bat](NightBurst-Refine.bat) 或直接打开 [离线总览](results/refine/report.html)。在「夜班电车」切换「移动暗部」「平均偏差图」，再比较「雨夜书店」。进入 [实拍对照](results/refine/real/report.html) 可看鞋面同一点从 E7 的 79.4% 参考权重变为 R1 的 84.4%。
+- **手机实拍工作台**　双击 [NightBurst-Real.bat](NightBurst-Real.bat)，打开「暮色行人」，选「鞋面彩点」和 4×。9 帧连拍在该点的有效帧数只有 1.56，参考帧独占约 79.4% 权重。切到「棕榈与落日」点「饱和高光」，观察所有权重为何变成零。
 - **只看结果**　打开 [实拍离线报告](results/real/report.html)、[逐场景统计](results/real/scene_metrics.csv) 或 [插值实验](results/phase_sweep/report.html)。90 张实拍同窗对照经单次 AI 匿名观察，无独立人工评分。实拍没有干净真值，以下 PSNR 只来自合成输入。
 - **体验合成场景**　双击 **NightBurst.bat**。它在 127.0.0.1 的空闲端口运行并打开默认浏览器。关闭这个命令窗口或按 Ctrl+C 停止该服务。只有本机可以访问。
 - 页面初始显示同一位置的单张参考、普通平均、E7 融合。点「行人经过」再点第 0、1 帧，观察为什么它们几乎不贡献背景。试试「暗墙」和「仅参考帧」。
@@ -24,6 +27,8 @@ Set-Location E:\NightBurst
 .\run.bat -m tools.verify_real
 .\run.bat -m tools.real_demo --port 0 --open
 ~~~
+
+第三阶段从已保存的合成与实拍记录复算可用 `run.bat -m refine verify`。执行 `run.bat -m refine run --jobs 2` 会从已备好的第二阶段档案重算全部 R1 实验并核验。仅更新页面用 `run.bat -m refine report`。参阅 [运动区融合实验](docs/REFINE.md)。
 
 现有机器已备齐离线数据。新检出时先看 [实拍取回说明](docs/HDRPLUS_FETCH.md)，显式补齐数据后执行 `run.bat -m tools.real_cases --reviewed` 和 `run.bat -m tools.real_review`。若渲染字节发生改变，请在新目录重新匿名观察，详见 [实拍复现](docs/REAL.md)。`run.bat -m tools.phase_sweep` 生成双帧实验。以下命令可分别重跑合成工作台与实验。
 
