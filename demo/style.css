@@ -255,3 +255,28 @@ td .excluded { color: var(--average); font-size: 10px; padding-left: 4px; }
   .jump .label { display: none; }
   .jump button { flex: 1; }
 }
+
+/* HDR+ has its own scene selector; keep the original single-burst header compact. */
+.report-links { display: flex; align-items: center; gap: 15px; }
+.real-burst .bar { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; gap: 9px 14px; }
+.real-burst .scene-meta #source::before { display: none; }
+.real-burst #scene-list { width: clamp(190px, 18vw, 290px); font-size: 13px; }
+.real-burst #credit { width: 100%; }
+.real-burst #credit a { color: var(--soft); text-underline-offset: 2px; }
+.real-burst #credit a:hover { color: var(--mint); }
+@media (max-width: 1240px) {
+  .real-burst .bar h1 { display: none; }
+  .real-burst .report-links { gap: 10px; }
+  .real-burst .bar { gap: 9px 11px; }
+}
+@media (max-width: 1050px) {
+  .real-burst .scene-meta { order: 4; width: 100%; }
+  .real-burst .report-links { margin-left: auto; }
+}
+@media (max-width: 730px) {
+  .real-burst .connection { order: 2; margin-left: auto; }
+  .real-burst #scene-control { order: 3; width: 100%; }
+  .real-burst #scene-list { width: 100%; }
+  .real-burst .report-links { order: 5; margin-left: 0; gap: 18px; }
+  .real-burst .scene-meta { flex-wrap: wrap; }
+}

@@ -18,6 +18,10 @@ if not exist ".venv\Scripts\python.exe" (
   echo Missing Python environment. Run run.bat setup first.
   exit /b 1
 )
+if /i "%~1"=="-m" (
+  ".venv\Scripts\python.exe" -B %*
+  exit /b
+)
 if /i "%~1"=="verify" (
   ".venv\Scripts\python.exe" -B tools\verify_results.py
   exit /b

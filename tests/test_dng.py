@@ -1,18 +1,20 @@
-"""Local, uncompressed miniature Bayer DNG fixtures. No dataset or network."""
+"""Local uncompressed and lossless miniature Bayer DNGs, independent of network access."""
 
 import json
+import struct
 
 import numpy as np
 import pytest
 import tifffile
 
-from nightburst.dng import load_burst
+from nightburst.dng import audit_burst, load_burst
 from nightburst.pipeline import Pipeline, calibrate
 from nightburst.sensor import pack
 
 
 def _dng(root, index, *, exposure=30, iso=800, cfa="GRBG", profile=True,
-         wb=True, shape=(40, 48), active=None, label=None, opcode=False):
+         wb=True, shape=(40, 48), active=None, label=None, opcode=False,
+         colors=(0, 1, 2), lossless=False, default_crop=None, orientation=1):
     h, w = shape
     data = (np.arange(h * w, dtype=np.uint32).reshape(h, w) % 2000 + 100 + index).astype(np.uint16)
     tags = [
@@ -20,7 +22,8 @@ def _dng(root, index, *, exposure=30, iso=800, cfa="GRBG", profile=True,
         (50708, "s", 0, "NightBurst synthetic fixture", False),
         (33421, "H", 2, (2, 2), False),
         (33422, "B", 4, tuple("RGB".index(x) for x in cfa), False),
-        (50710, "B", 3, (0, 1, 2), False),
+        (50710, "B", 3, colors, False),
+        (274, "H", 1, orientation, False),
         (50829, "I", 4, active or (2, 1, h - 2, w - 1), False),
         (50713, "H", 2, (2, 2), False),
         (50714, "2I", 4, (66, 1, 67, 1, 68, 1, 69, 1), False),
@@ -29,14 +32,26 @@ def _dng(root, index, *, exposure=30, iso=800, cfa="GRBG", profile=True,
         (34855, "H", 1, iso, False),
         (50721, "2i", 9, tuple(t for v in np.eye(3, dtype=int).flat for t in (int(v), 1)), False),
     ]
+    if default_crop:
+        tags.append((50719, "I", 2, default_crop[:2], False))
+        tags.append((50720, "I", 2, default_crop[2:], False))
     if profile:
-        tags.append((51041, "d", 6, (.002, .0001, .003, .0002, .004, .0003), False))
+        values = (.002, .0001, .003, .0002, .004, .0003) if profile is True else profile
+        tags.append((51041, "d", len(values), values, False))
     if wb:
         tags.append((50728, "2I", 3, (1, 2, 1, 1, 2, 3), False))
     if opcode:
-        tags.append((51009, "B", 4, (0, 0, 0, 0), False))
+        payload = bytes(4) if opcode is True else opcode
+        tags.append((51009, "B", len(payload), payload, False))
     path = root / (label or f"payload_N{index}.dng")
-    tifffile.imwrite(path, data, photometric=32803, metadata=None, extratags=tags)
+    kw = dict(photometric=32803, metadata=None, extratags=tags)
+    if lossless:
+        import imagecodecs
+        encoded = imagecodecs.ljpeg_encode(data, bitspersample=16)
+        tifffile.imwrite(path, iter([encoded]), shape=data.shape, dtype=data.dtype,
+                         compression=7, bitspersample=16, rowsperstrip=h, **kw)
+    else:
+        tifffile.imwrite(path, data, **kw)
     return data
 
 
@@ -191,3 +206,86 @@ def test_dng_command_preserves_previous_observations(tmp_path, monkeypatch):
         assert len(meta["input"]["gain_files"]) == 3
         assert (folder / "E7.png").is_file() and (folder / "blind" / "scores.csv").is_file()
         assert not (folder / "truth.npz").exists()
+
+
+def test_audit_no_pixel_decode_and_unavailable_profiles(tmp_path, monkeypatch):
+    from nightburst import dng
+    _dng(tmp_path, 1, profile=False)
+    _dng(tmp_path, 2, wb=False)
+    _dng(tmp_path, 3, exposure=2)
+    _dng(tmp_path, 4, iso=0)
+    _map(tmp_path, 1)
+    monkeypatch.setattr(dng, "_decode", lambda *args: pytest.fail("Audit decoded pixels"))
+    info = audit_burst(tmp_path)
+    assert info["ref"] == 0 and info["reference_file"] == "payload_N1.dng"
+    assert info["missing_noise"] == ["payload_N1.dng"]
+    assert info["missing_gain"] == ["payload_N2.dng"]
+    assert info["missing_wb"] == ["payload_N2.dng"]
+    assert not info["has_matrix"]
+    reasons = {x["file"]: x["reason"] for x in info["excluded"]}
+    assert "long exposure" in reasons["payload_N3.dng"]
+    assert "Invalid EXIF" in reasons["payload_N4.dng"]
+    assert json.loads(json.dumps(info))["frames"][0]["tag_sources"]["ExposureTime"] == "IFD"
+
+
+def test_audit_keeps_all_invalid_burst_exclusions(tmp_path):
+    _dng(tmp_path, 7, iso=0)
+    info = audit_burst(tmp_path)
+    assert info["files"] == [] and info["reference_file"] is None and info["ref"] is None
+    assert "ISOSpeedRatings" in info["excluded"][0]["reason"]
+    with pytest.raises(ValueError, match="No usable RAW"):
+        load_burst(tmp_path)
+
+
+def test_preferred_crop_recorded_but_sensor_roi_preserved(tmp_path):
+    a = _dng(tmp_path, 0, default_crop=(3, 4, 40, 26), orientation=6)
+    _dng(tmp_path, 1, default_crop=(3, 4, 40, 26), orientation=6)
+    _dng(tmp_path, 2, default_crop=(1, 4, 40, 26), orientation=6)
+    c = load_burst(tmp_path, roi=(1, 1, 16, 12))
+    assert c.metadata["orientation"] == 6 and c.metadata["frame_numbers"] == [0, 1]
+    assert c.metadata["frames"][0]["default_crop_xywh"] == (3, 4, 40, 26)
+    assert "default_crop_xywh" in c.metadata["excluded"][0]["reason"]
+    np.testing.assert_array_equal(c.dn[0], a[3:15, 2:18])
+
+
+def test_nonstandard_colour_plane_order_does_not_permute_sensor_pattern(tmp_path):
+    _dng(tmp_path, 0, cfa="BGGR", colors=(2, 0, 1))
+    c = load_burst(tmp_path)
+    assert c.cfa == "BGGR"
+    assert c.wb == (1., 1.5, 2.)
+    np.testing.assert_allclose(c.a[0], [.003, .004, .004, .002])
+    np.testing.assert_allclose(c.b[0], [.0002, .0003, .0003, .0001])
+
+
+def test_shared_noise_and_lossless_jpeg_preserve_integer_dn(tmp_path):
+    a = _dng(tmp_path, 4, lossless=True, shape=(96, 128), profile=(.001, .00002))
+    c = load_burst(tmp_path, roi=(1, 1, 100, 68))
+    assert c.metadata["decoders"] == ["tifffile"]
+    assert c.metadata["frames"][0]["compression"] == 7
+    assert c.metadata["frames"][0]["bits_per_sample"] == 16
+    np.testing.assert_array_equal(c.dn[0], a[3:71, 2:102])
+    np.testing.assert_allclose(c.a, .001)
+    np.testing.assert_allclose(c.b, .00002)
+
+
+def _embedded_gain_maps():
+    payload = struct.pack(">I", 4)
+    # Deliberately shuffled entries. Physical phase identifies the channel.
+    for y, x, gain in [(0, 0, 2.), (1, 0, 1.3), (0, 1, 1.7), (1, 1, 1.)]:
+        head = struct.pack(">10I4dI", y, x, 39, 47, 0, 1, 2, 2, 4, 6, .25, 1/6, 0, 0, 1)
+        values = np.full((4, 6), gain, dtype=">f4").tobytes()
+        payload += struct.pack(">4I", 9, 0x01030000, 0, len(head)+len(values)) + head + values
+    return payload
+
+
+def test_lossless_dng_and_sidecars_validate_gain_order_and_apply_once(tmp_path):
+    _dng(tmp_path, 4, lossless=True, cfa="BGGR", opcode=_embedded_gain_maps(), active=(0, 0, 40, 48))
+    _map(tmp_path, 4)
+    c = load_burst(tmp_path, shading="required")
+    assert c.metadata["gain_checks"][0]["embedded_max_abs_by_channel"] == [0.0]*4
+    plain = load_burst(tmp_path, shading="off")
+    np.testing.assert_array_equal(c.dn, plain.dn)
+    np.testing.assert_allclose(calibrate(c)[0], calibrate(plain)[0] * np.float32([1, 1.3, 1.7, 2]), rtol=1e-6)
+    _map(tmp_path, 4, gains=(1., 1.7, 1.3, 2.))
+    with pytest.raises(ValueError, match="gains disagree"):
+        load_burst(tmp_path, shading="required")

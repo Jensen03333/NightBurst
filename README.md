@@ -2,11 +2,13 @@
 
 让相机在同一曝光下连续拍八帧。路边招牌需要尽量多的有效观测，刚从行人身后露出的背景则要拒绝错误内容。这里用一组程序生成的夜景街口，沿着每个像素追到原始读数、同色重采样、噪声方差和融合权重。
 
-**首轮交付**　可运行的 CPU 原型、可复核的合成实验、本地 DNG 入口和交互工作台。本轮没有下载真实数据集，也没有训练模型。所有画质数字均来自合成输入。真实手机拍摄、压缩 DNG 的后备解码与端侧性能待测。
+**第二阶段已完成**　[真实手机 RAW 验证](docs/REAL.md) 覆盖 Google HDR+ 精选集的 10 组 74 帧、9 种方法。每组固定 768 × 512 窗口，支持点击像素查看逐帧贡献。另有 [双帧插值实验](docs/PHASE_SWEEP.md) 和原有合成消融。本阶段仅用本机 CPU，未训练模型。
 
 ## 最快查看
 
-- 双击 **NightBurst.bat**。它在 127.0.0.1 的空闲端口运行并打开默认浏览器。关闭这个命令窗口或按 Ctrl+C 停止该服务。只有本机可以访问。
+- **先看手机实拍**　双击 [NightBurst-Real.bat](NightBurst-Real.bat)，打开「暮色行人」，选「鞋面彩点」和 4×。9 帧连拍在该点的有效帧数只有 1.56，参考帧独占约 79.4% 权重。切到「棕榈与落日」点「饱和高光」，观察所有权重为何变成零。
+- **只看结果**　打开 [实拍离线报告](results/real/report.html)、[逐场景统计](results/real/scene_metrics.csv) 或 [插值实验](results/phase_sweep/report.html)。90 张实拍同窗对照经单次 AI 匿名观察，无独立人工评分。实拍没有干净真值，以下 PSNR 只来自合成输入。
+- **体验合成场景**　双击 **NightBurst.bat**。它在 127.0.0.1 的空闲端口运行并打开默认浏览器。关闭这个命令窗口或按 Ctrl+C 停止该服务。只有本机可以访问。
 - 页面初始显示同一位置的单张参考、普通平均、E7 融合。点「行人经过」再点第 0、1 帧，观察为什么它们几乎不贡献背景。试试「暗墙」和「仅参考帧」。
 - 点击页顶「合成评测」，或直接双击 [离线报告](results/pilot/report.html)。报告内嵌图片、数据和曲线，无须运行服务。
 - [默认场景三图](results/sample_0_42/comparison.png) 从左到右是 E0、E2、E7。[像素明细](results/sample_0_42/points.csv) 列出三个观测点共 24 行贡献。
@@ -18,6 +20,14 @@
 ~~~powershell
 Set-Location E:\NightBurst
 .\run.bat test
+.\run.bat -m tools.fetch_hdrplus
+.\run.bat -m tools.verify_real
+.\run.bat -m tools.real_demo --port 0 --open
+~~~
+
+现有机器已备齐离线数据。新检出时先看 [实拍取回说明](docs/HDRPLUS_FETCH.md)，显式补齐数据后执行 `run.bat -m tools.real_cases --reviewed` 和 `run.bat -m tools.real_review`。若渲染字节发生改变，请在新目录重新匿名观察，详见 [实拍复现](docs/REAL.md)。`run.bat -m tools.phase_sweep` 生成双帧实验。以下命令可分别重跑合成工作台与实验。
+
+~~~powershell
 .\run.bat export
 .\run.bat evaluate
 .\run.bat verify
@@ -36,7 +46,7 @@ Set-Location E:\NightBurst
 
 合成样例同名重跑会刷新生成结果。使用自定义配置前请留存要比较的旧版报告。真实 DNG 同名结果会自动加序号。仓库不会将本地 DNG、环境、缓存或批量评测文件提交至版本库。
 
-## 先看结论，再看证据
+## 合成实验的结论与证据
 
 常规咖啡店变体，320 × 192，参考索引 3，8 次独立噪声，工作点 τ = 1。比较时固定场景和显色。σ 与偏差均为去黑电平后的归一化线性值。
 
@@ -61,6 +71,7 @@ Set-Location E:\NightBurst
 4. [真实 DNG 输入、曝光筛选与限制](docs/DNG.md)
 5. [实验控制、计时与结论边界](docs/EVALUATION.md)
 6. [交互工作台使用方法](docs/DEMO.md) 和 [面试材料](docs/INTERVIEW.md)
-7. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
+7. [实拍实验、失败定位与复核](docs/REAL.md) 和 [亚像素重采样](docs/PHASE_SWEEP.md)
+8. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
 
 核心实现位于 nightburst。scene 与 synthetic 生成观测并隔离真值，sensor 和 pipeline 负责线性化与显色，align 和 fusion 实现几何与权重，dng 读取外部输入，experiment、metrics、export 和 report 生成证据。web 与 demo 只对本机提供只读查询。

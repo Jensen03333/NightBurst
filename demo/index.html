@@ -30,8 +30,16 @@
     <div class="bar">
       <div class="brand"><svg class="icon"><use href="#aperture"/></svg>NightBurst</div>
       <h1>RAW 连拍分析</h1>
+      <label id="scene-control" hidden>
+        <span class="sr">实拍场景</span>
+        <select id="scene-list" aria-label="实拍场景"></select>
+      </label>
       <div class="scene-meta"><span id="scene"></span><span id="source"></span><span id="size"></span><span id="reference"></span></div>
-      <a href="/report" class="report-link" target="_blank" rel="noopener">评测报告 ↗</a>
+      <nav class="report-links" aria-label="评测报告">
+        <a id="real-link" href="/real" class="report-link" target="_blank" rel="noopener" hidden>实拍报告 ↗</a>
+        <a id="phase-link" href="/phase" class="report-link" target="_blank" rel="noopener" hidden>插值实验 ↗</a>
+        <a href="/report" class="report-link" target="_blank" rel="noopener">合成评测 ↗</a>
+      </nav>
       <span class="connection" id="status" role="status" data-state="busy">正在连接</span>
     </div>
   </header>
@@ -146,6 +154,11 @@
     <footer class="notes">
       <span>帧号从 0 起。像素值为归一化线性 RAW。z 表示标准化残差，往返误差以全分辨率像素计。</span>
       <span>有效帧数反映权重集中程度，实际降噪幅度须通过重复实验测量。</span>
+      <span id="credit" hidden>
+        实拍取自 <a href="https://www.hdrplusdata.org/dataset.html" target="_blank" rel="noopener noreferrer">Google HDR+ Burst Photography Dataset</a>
+        · Hasinoff 等，2016 · 连拍编号 <span id="burst-id" class="num"></span> · 经裁剪、配准、融合与显色，
+        改编影像按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> 提供。
+      </span>
     </footer>
     <noscript>请启用 JavaScript 以查看连拍分析。</noscript>
   </main>

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from pathlib import Path
 import re
+import struct
 
 import cv2
 import numpy as np
@@ -35,6 +36,11 @@ class _Header:
     opcodes: list
     color_matrices: dict
     orientation: int
+    bits_per_sample: int
+    compression: int
+    default_crop_xywh: tuple
+    plane_colors: list
+    tag_sources: dict
 
 
 def _raw_ifd(tif):
@@ -80,13 +86,23 @@ def _header(path, frame):
                 raise ValueError(f"Missing DNG tag {code} ({tifffile.TIFF.TAGS.get(code)})")
             return _numeric(default)
 
+        sources = {}
+        for code, label in ((50829, "ActiveArea"), (50714, "BlackLevel"),
+                            (50717, "WhiteLevel"), (50710, "CFAPlaneColor"),
+                            (50719, "DefaultCropOrigin"), (50720, "DefaultCropSize"),
+                            (274, "Orientation")):
+            sources[label] = "DNG" if tag(code) is not None else "DNG default"
+
         def field(code, *names):
             if tag(code) is not None:
                 values = read(code)
+                sources[names[0]] = "IFD"
             else:
-                item = next((exif[k] for k in names if k in exif), None)
-                if item is None:
+                name = next((k for k in names if k in exif), None)
+                if name is None:
                     raise ValueError(f"Missing EXIF {names[0]}")
+                item = exif[name]
+                sources[names[0]] = f"EXIF/{name}"
                 values = _numeric(item, code == 33434 and np.size(item) == 2)
             if len(values) != 1 or values[0] <= 0:
                 raise ValueError(f"Invalid EXIF {names[0]}")
@@ -104,7 +120,9 @@ def _header(path, frame):
         pattern = read(33422).astype(int)
         if len(pattern) != 4 or np.any((pattern < 0) | (pattern >= 3)):
             raise ValueError("Invalid CFAPattern")
-        cfa = "".join("RGB"[colors[i]] for i in pattern)
+        # CFAPattern already stores colour codes. CFAPlaneColor orders the
+        # model parameters (neutral, profile) and must not permute the mosaic.
+        cfa = "".join("RGB"[i] for i in pattern)
         phases = offsets(cfa)
         shape = tuple(int(x) for x in page.shape)
         h, w = shape
@@ -112,6 +130,16 @@ def _header(path, frame):
         top, left, bottom, right = active
         if not (0 <= top < bottom <= h and 0 <= left < right <= w):
             raise ValueError("Invalid ActiveArea")
+        # DNG DefaultCrop is a preferred framing relative to ActiveArea.
+        # Preserve it for audit, without silently changing sensor coordinates.
+        crop_origin = read(50719, (0, 0))
+        crop_size = read(50720, (right-left, bottom-top))
+        if crop_origin.size != 2 or crop_size.size != 2 or np.any(crop_size <= 0):
+            raise ValueError("Invalid DefaultCropOrigin or DefaultCropSize")
+        default_crop = tuple(map(float, (*crop_origin, *crop_size)))
+        orientation = int(read(274, 1)[0])
+        if orientation not in range(1, 9):
+            raise ValueError("Invalid TIFF orientation")
         if h * w > 50_000_000:
             raise ValueError("Input exceeds the 50 MP decode guard")
         black = read(50714, 0)
@@ -151,13 +179,14 @@ def _header(path, frame):
             field(33434, "ExposureTime"),
             field(34855, "ISOSpeedRatings", "PhotographicSensitivity", "ISOSpeed"),
             wb, profile, [i for i in (51008, 51009, 51022) if tag(i) is not None],
-            matrices, int(read(274, 1)[0]),
+            matrices, orientation, int(page.bitspersample), int(page.compression),
+            default_crop, colors, sources,
         )
 
 
 def _difference(h, base):
     reasons = []
-    for field in ("model", "shape", "active", "cfa", "orientation"):
+    for field in ("model", "shape", "active", "cfa", "orientation", "default_crop_xywh"):
         if getattr(h, field) != getattr(base, field):
             reasons.append(field)
     if abs(h.iso / base.iso - 1) > .02:
@@ -208,7 +237,54 @@ def _decode(path, info, roi):
         return raw.raw_image[crop].copy(), "rawpy"
 
 
-def _gains(path, info, roi):
+def _embedded_gain_delta(dng_path, info, table):
+    """Compare the four common Android OpcodeList2 GainMap payloads only.
+
+    The comparison checks sampled values and colour phase, not the spatial
+    interpolation convention. No opcode is executed on image pixels.
+    """
+    if 51009 not in info.opcodes:
+        return None
+    with tifffile.TiffFile(dng_path) as tif:
+        tag = _raw_ifd(tif).tags.get(51009) or tif.pages[0].tags.get(51009)
+        if tag is None or tag.count > 16_000_000:
+            return None
+        raw = tag.value
+    if not isinstance(raw, bytes) or len(raw) < 4:
+        return None
+    count = int.from_bytes(raw[:4], "big")
+    if count != 4:
+        return None
+    start = 4
+    # OpcodeList uses a big-endian stream, even in a little-endian TIFF.
+    phases = offsets(info.cfa)
+    matched = {}
+    rows, cols = table.shape[:2]
+    for _ in range(count):
+        if start + 16 > len(raw):
+            return None
+        opcode, _, _, length = struct.unpack_from(">4I", raw, start)
+        start += 16
+        if opcode != 9 or length != 76 + rows*cols*4 or start + length > len(raw):
+            return None
+        header = struct.unpack_from(">10I4dI", raw, start)
+        top, left = header[0:2]
+        if (header[4:10] != (0, 1, 2, 2, rows, cols)
+                or header[-1] != 1 or (top, left) not in phases):
+            return None
+        channel = phases.index((top, left))
+        values = np.frombuffer(raw, dtype=">f4", count=rows*cols,
+                               offset=start+76).reshape(rows, cols)
+        if not np.isfinite(values).all():
+            raise ValueError(f"{info.file}: invalid embedded gain samples")
+        matched[channel] = float(np.max(np.abs(values-table[..., channel])))
+        start += length
+    if start != len(raw) or len(matched) != 4:
+        return None
+    return [matched[k] for k in range(4)]
+
+
+def _gains(path, info, roi, *, audit=None):
     """Use each colour's full-resolution location, even for an odd ROI origin."""
     with tifffile.TiffFile(path) as tif:
         page = tif.pages[0]
@@ -220,6 +296,14 @@ def _gains(path, info, roi):
     if (table.shape[-1] != 4 or table.dtype.kind != "f"
             or not np.isfinite(table).all() or np.min(table) <= 0):
         raise ValueError(f"{path.name}: expected positive float R,Gr,Gb,B gains")
+    delta = _embedded_gain_delta(path.parent / info.file, info, table)
+    if delta is not None and max(delta) > 1e-5:
+        raise ValueError(f"{info.file}: sidecar and embedded gains disagree by channel {delta}")
+    if audit is not None:
+        audit.append(dict(file=info.file, shape=list(table.shape),
+                          min_by_channel=table.min(axis=(0, 1)).tolist(),
+                          max_by_channel=table.max(axis=(0, 1)).tolist(),
+                          embedded_max_abs_by_channel=delta))
     x, y, w, h = roi
     t, l, b, r = info.active
     height, width = table.shape[:2]
@@ -245,6 +329,53 @@ def _indexed_files(folder, regex):
     return dict(sorted(indexed.items()))
 
 
+def _select(root):
+    """A single eligibility rule shared by the read-only audit and decoder."""
+    files = _indexed_files(root, _PAYLOAD)
+    if not files:
+        raise FileNotFoundError(f"No payload_N*.dng under {root}")
+    excluded, headers = [], []
+    for index, path in files.items():
+        try:
+            headers.append(_header(path, index))
+        except (ValueError, TypeError, KeyError, OSError, IndexError) as exc:
+            excluded.append(dict(file=path.name, reason=str(exc)))
+    if not headers:
+        return [], excluded
+    # Largest same-capture cluster. Chronological order breaks ties, so an
+    # unrelated long exposure at the end cannot become a reference by accident.
+    base = max(headers, key=lambda h: sum(not _difference(o, h) for o in headers))
+    selected = []
+    for h in headers:
+        reason = _difference(h, base)
+        if reason:
+            excluded.append(dict(file=h.file, reason=reason, exposure_s=h.exposure_s,
+                                 iso=h.iso, frame=h.frame))
+        else:
+            selected.append(h)
+    return selected, excluded
+
+
+def audit_burst(folder):
+    """Inspect frame eligibility, sensor metadata and sidecar presence without reading pixels.
+
+    The selected files are capture-compatible. Noise and gain availability are
+    checked separately so callers can exclude uncalibrated scenes before fitting.
+    This does not validate sidecar contents or guarantee successful decoding.
+    """
+    root = Path(folder)
+    selected, excluded = _select(root)
+    maps = _indexed_files(root, _MAP)
+    ref = (len(selected) - 1) // 2 if selected else None
+    return dict(files=[h.file for h in selected], frames=[asdict(h) for h in selected],
+                excluded=excluded, ref=ref,
+                reference_file=selected[ref].file if selected else None,
+                missing_noise=[h.file for h in selected if h.profile is None],
+                missing_gain=[h.file for h in selected if h.frame not in maps],
+                missing_wb=[h.file for h in selected if h.wb is None],
+                has_matrix=(root / "rgb2rgb.txt").is_file())
+
+
 def load_burst(folder, roi=None, noise=None, shading="auto") -> Capture:
     """Load local payload_N*.dng. ROI is (x,y,w,h) relative to ActiveArea.
 
@@ -254,27 +385,10 @@ def load_burst(folder, roi=None, noise=None, shading="auto") -> Capture:
     if shading not in ("auto", "off", "required"):
         raise ValueError("shading must be auto, off or required")
     root = Path(folder)
-    files = _indexed_files(root, _PAYLOAD)
-    if not files:
-        raise FileNotFoundError(f"No payload_N*.dng under {root}")
-    excluded, headers, warnings = [], [], []
-    for index, path in files.items():
-        try:
-            headers.append(_header(path, index))
-        except (ValueError, TypeError, KeyError, OSError, IndexError) as exc:
-            excluded.append(dict(file=path.name, reason=str(exc)))
-    if not headers:
+    selected, excluded = _select(root)
+    if not selected:
         raise ValueError(f"No usable RAW frames: {excluded}")
-    # Largest same-capture cluster. Chronological order breaks ties, so an
-    # unrelated long exposure at the end cannot become a reference by accident.
-    base = max(headers, key=lambda h: sum(not _difference(o, h) for o in headers))
-    selected = []
-    for h in headers:
-        reason = _difference(h, base)
-        if reason:
-            excluded.append(dict(file=h.file, reason=reason))
-        else:
-            selected.append(h)
+    warnings = []
     ref = (len(selected) - 1) // 2
     reference = selected[ref]
     x, y, width, height = crop = _crop(reference.active, roi)
@@ -329,7 +443,9 @@ def load_burst(folder, roi=None, noise=None, shading="auto") -> Capture:
             raise ValueError("Cannot verify embedded gain processing in LibRaw. Refusing double shading.")
         use_maps = False
         warnings.append("LibRaw and embedded opcodes detected. External shading skipped to avoid double correction.")
-    gains = np.stack([_gains(maps[h.frame], h, crop) for h in selected]) if use_maps else None
+    checks = []
+    gains = np.stack([_gains(maps[h.frame], h, crop, audit=checks)
+                      for h in selected]) if use_maps else None
     metadata = dict(
         source="dng", files=[h.file for h in selected], excluded=excluded, roi=list(crop),
         reference_file=reference.file, frames=[asdict(h) for h in selected], warnings=warnings,
@@ -338,6 +454,8 @@ def load_burst(folder, roi=None, noise=None, shading="auto") -> Capture:
         gain_files=[maps[h.frame].name for h in selected] if use_maps else [],
         white_balance=wb, matrix_source="rgb2rgb.txt" if ccm is not None else None,
         ccm=ccm.tolist() if ccm is not None else None, decoders=decoders,
+        gain_checks=checks, frame_numbers=[h.frame for h in selected],
+        orientation=reference.orientation, ref=ref,
     )
     return Capture(dn=np.stack(data), ref=ref, cfa=reference.cfa, origin=(y, x),
                    black=np.array([h.black for h in selected], np.float32),

@@ -11,13 +11,16 @@
     E4: "局部配准平均", IV: "仅逆方差加权", E5: "固定阈值融合",
     E6: "噪声归一化融合", E7: "双向一致性融合"
   };
-  const defaultTau = 1;
+  let defaultTau = 1;
+  const requestedScene = new URLSearchParams(location.search).get("scene");
   const state = { method: "E7", tau: defaultTau, count: 8, previousCount: 8, zoom: 1, x: 0, y: 0, frame: 0 };
   const pictures = new Map();
   const shots = [];
   let meta, inspection, replayImage, activeRequest, updateTimer, playTimer;
   let requestVersion = 0, replayVersion = 0, currentPhotoKey = "";
-  const query = options => new URLSearchParams(options).toString();
+  const query = options => new URLSearchParams(
+    meta?.scene_id ? { ...options, scene: meta.scene_id } : options
+  ).toString();
 
   function announce(message, kind) {
     $("#status").textContent = message;
@@ -397,7 +400,7 @@
     state.count = state.previousCount = Number($("#counts").lastElementChild.dataset.value);
     state.tau = defaultTau;
     state.zoom = 1;
-    const point = meta.points.motion || meta.points.wall || [meta.width / 2, meta.height / 2];
+    const point = meta.points.detail || meta.points.motion || meta.points.wall || [meta.width / 2, meta.height / 2];
     selectPixel(point[0], point[1]);
     goToFrame(meta.ref);
   }
@@ -437,13 +440,53 @@
     });
   }
 
+  function configureScenes() {
+    if (!meta.scenes?.length) return;
+    document.body.classList.add("real-burst");
+    document.title = `NightBurst · ${meta.scene}`;
+    defaultTau = meta.tau ?? defaultTau;
+    $("#scene").hidden = true;
+    $("#source").textContent = `Google HDR+ · 显示 ×${meta.display_gain}`;
+    $("#scene-control").hidden = false;
+    $("#real-link").hidden = $("#phase-link").hidden = $("#credit").hidden = false;
+    $("#burst-id").textContent = meta.scene_id;
+    const menu = $("#scene-list");
+    menu.replaceChildren();
+    meta.scenes.forEach(({ id, title }, i) => {
+      const label = `${String(i + 1).padStart(2, "0")}　${title}`;
+      menu.add(new Option(label, id));
+    });
+    menu.value = meta.scene_id;
+    menu.title = [meta.category, meta.scene_id].filter(Boolean).join(" · ");
+    // Navigate as one document so a late image, pixel or playback response
+    // from the previous scene cannot be painted over the next scene.
+    menu.onchange = () => {
+      if (menu.value === meta.scene_id) return;
+      stopPlay();
+      menu.disabled = true;
+      announce("切换场景", "busy");
+      location.assign("/?" + new URLSearchParams({ scene: menu.value }));
+    };
+    window.addEventListener("pageshow", () => {
+      menu.disabled = false;
+      menu.value = meta.scene_id;
+      if (inspection) announce("本地就绪", "ready");
+    });
+    const presets = [["detail", "细节"], ["shadow", "对照区"],
+                     meta.probe_name ? ["posthoc", meta.probe_name] : ["center", "中心"]];
+    all("[data-point]").forEach((button, i) => {
+      [button.dataset.point, button.textContent] = presets[i];
+    });
+  }
+
   async function connect() {
     try {
       announce("正在连接", "busy");
-      meta = await readJson("/api/meta");
+      const suffix = requestedScene ? "?" + new URLSearchParams({ scene: requestedScene }) : "";
+      meta = await readJson("/api/meta" + suffix);
       $("#scene").textContent = meta.scene;
       $("#source").textContent = meta.source === "synthetic" ? "合成连拍" : "本地 DNG";
-      $(".report-link").textContent = "合成评测 ↗";
+      configureScenes();
       $("#size").textContent = `${meta.width} × ${meta.height} · ${meta.frames} 帧`;
       $("#reference").textContent = `参考 ${frameNumber(meta.ref)}`;
       $("#seek").max = meta.frames - 1;
