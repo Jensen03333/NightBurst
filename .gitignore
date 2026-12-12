@@ -1,0 +1,12 @@
+.venv/
+.local/
+__pycache__/
+.pytest_cache/
+*.py[co]
+results/
+data/
+*.dng
+*.tiff
+*.tif
+*.npz
+*.npy

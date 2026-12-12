@@ -1,0 +1,13 @@
+{
+  "width": 320, "height": 192, "ref": 3,
+  "repeats": 8, "seed": 20261212,
+  "frame_counts": [2, 4, 8],
+  "tau_grid": [0.5, 0.75, 1, 1.5, 2.5, 4, 6],
+  "tau": 1.0,
+  "scenes": [
+    {"variant":0,"split":"dev","a":0.00045,"b":0.000004},
+    {"variant":1,"split":"test","a":0.00045,"b":0.000004},
+    {"variant":2,"split":"unseen","a":0.00072,"b":0.000009},
+    {"variant":3,"split":"stress","a":0.00045,"b":0.000004}
+  ]
+}

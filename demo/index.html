@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101316">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <title>NightBurst · RAW 连拍分析</title>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="aperture" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="13.3"/>
+      <path d="M7.6 5.65 20.76 13.25M20.76 3.58V18.75M29.16 13.92 16 21.5M24.4 26.35 11.24 18.75M11.24 28.42V13.25M2.84 18.08 16 10.5" transform="rotate(12 16 16)"/>
+    </symbol>
+    <symbol id="reticle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M1 12h6m10 0h6M12 1v6m0 10v6"/><circle cx="12" cy="12" r=".8"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2.5 7.8 9.5-5 9.5 5-9.5 5zM2.5 12l9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5"/></symbol>
+    <symbol id="curve" viewBox="0 0 24 24"><path d="M2 18h4l3-13 4 15 3-10 2 4h4"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M6.5 4v16m11-16v16M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path d="m7 5 11 7-11 7z" fill="currentColor"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="bar">
+      <div class="brand"><svg class="icon"><use href="#aperture"/></svg>NightBurst</div>
+      <h1>RAW 连拍分析</h1>
+      <div class="scene-meta"><span id="scene"></span><span id="source"></span><span id="size"></span><span id="reference"></span></div>
+      <a href="/report" class="report-link" target="_blank" rel="noopener">评测报告 ↗</a>
+      <span class="connection" id="status" role="status" data-state="busy">正在连接</span>
+    </div>
+  </header>
+  <main>
+    <div id="error" role="alert" hidden><span></span><button id="retry">重试</button></div>
+    <fieldset id="workbench" disabled>
+      <legend class="sr">连拍分析设置</legend>
+      <section class="toolbar" aria-label="融合参数">
+        <label class="algorithm">对照方法
+          <select id="method" aria-label="右图对照方法"></select>
+        </label>
+        <div class="ctrl">帧数<div class="segmented" id="counts" role="group" aria-label="参与帧数"></div></div>
+        <label class="sensitivity" title="E5 使用固定残差尺度，E6 和 E7 使用噪声标准化残差">
+          门控阈值 τ<input type="range" id="tau" min="0.5" max="6" step="0.25" value="1">
+          <output for="tau" id="tauVal" class="num">1.00</output>
+        </label>
+        <button id="single" class="quiet" aria-pressed="false"><svg class="icon"><use href="#layers"/></svg>仅参考帧</button>
+        <button id="reset" class="text-btn"><svg class="icon"><use href="#reset-icon"/></svg>重置</button>
+      </section>
+
+      <section aria-label="图像对照" class="viewer">
+        <div class="inspect">
+          <div class="jump" role="group" aria-label="预设观察点">
+            <span class="label"><svg class="icon"><use href="#reticle"/></svg>观察点</span>
+            <button data-point="wall" aria-pressed="false">暗墙</button>
+            <button data-point="motion" aria-pressed="false">行人经过</button>
+            <button data-point="sign" aria-pressed="false">招牌细字</button>
+          </div>
+          <span class="coords num" id="coords">X — &nbsp; Y —</span>
+          <span class="hint">点图取样 · 方向键微调</span>
+          <div class="zoom ctrl">局部倍率
+            <div class="segmented" id="zoom" role="group" aria-label="局部倍率">
+              <button data-value="1" aria-pressed="true">1:1</button>
+              <button data-value="2" aria-pressed="false">2×</button>
+              <button data-value="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+        </div>
+        <div id="shots"></div>
+        <template id="shot-template">
+          <figure class="shot">
+            <figcaption><span class="swatch"></span><strong></strong><span class="tag num"></span><span class="caption-info"></span></figcaption>
+            <div class="photo">
+              <canvas class="overview" tabindex="0" role="img"></canvas>
+              <span class="marker"></span>
+            </div>
+            <div class="detail">
+              <canvas class="crop" tabindex="0" role="img"></canvas>
+              <span class="hairline"></span><span class="scale num"></span>
+            </div>
+          </figure>
+        </template>
+      </section>
+
+      <div class="analysis">
+        <section class="panel frame-panel">
+          <div class="panel-head">
+            <h2><svg class="icon"><use href="#layers"/></svg>逐帧权重</h2>
+            <div class="frame-readout"><span id="channel" class="tag num">—</span><span id="pixel-state"></span></div>
+            <span class="effective" title="权重集中度的等效帧数，不能直接换算为实际降噪倍数">有效帧数 <b id="neff" class="num">—</b></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr">所选像素的逐帧数据，点击帧号可回放配准结果</caption>
+              <thead><tr>
+                <th scope="col">帧号</th><th scope="col" title="归一化线性 RAW">像素值</th>
+                <th scope="col" title="归一化线性 RAW 的方差">方差</th><th scope="col" title="标准化残差">z</th>
+                <th scope="col" title="正反向配准一致性误差，单位为原图像素">往返 px</th>
+                <th scope="col" title="归一化跨帧权重">权重</th>
+              </tr></thead>
+              <tbody id="rows" class="num"></tbody>
+            </table>
+          </div>
+          <footer class="panel-foot"><span id="frame-hint">点帧号查看局部配准回放</span><span>输出 RAW <b class="num" id="output">—</b></span></footer>
+        </section>
+
+        <section class="panel plot-panel">
+          <div class="panel-head">
+            <h2><svg class="icon"><use href="#curve"/></svg>水平亮度剖面</h2>
+            <span class="small">sRGB · 0–255</span>
+          </div>
+          <div class="legend">
+            <span class="single-color">单张</span><span class="average-color">平均</span>
+            <span class="result-color">对照方法</span><span class="truth-color" id="truth-legend" hidden>真值</span>
+          </div>
+          <div id="plot">
+            <svg id="profile" viewBox="0 0 400 200" preserveAspectRatio="none" role="img" aria-label="水平亮度曲线"></svg>
+            <div id="tip" class="num" hidden></div>
+          </div>
+          <footer class="panel-foot"><span>横轴为原图 x 坐标</span><span class="num" id="profile-y"></span></footer>
+        </section>
+
+        <section class="panel player">
+          <div class="panel-head">
+            <h2><svg class="icon"><use href="#film"/></svg>局部配准回放</h2>
+            <span id="frame-label" class="num"></span>
+          </div>
+          <div class="replay">
+            <canvas id="aligned" role="img" aria-label="所选位置周围的局部配准帧"></canvas>
+            <span class="hairline"></span><span class="scale num"></span>
+          </div>
+          <div class="transport">
+            <button id="prev" aria-label="上一帧"><svg class="icon"><use href="#back"/></svg></button>
+            <button id="play" aria-label="播放连拍"><svg class="icon"><use href="#play-icon"/></svg></button>
+            <button id="next" aria-label="下一帧"><svg class="icon"><use href="#forward"/></svg></button>
+            <input type="range" id="seek" min="0" max="7" step="1" value="0" aria-label="选择回放帧">
+          </div>
+          <footer class="panel-foot"><span id="playback-note">局部配准 · 同坐标</span><span id="frame-weight"></span></footer>
+        </section>
+      </div>
+    </fieldset>
+    <footer class="notes">
+      <span>帧号从 0 起。像素值为归一化线性 RAW。z 表示标准化残差，往返误差以全分辨率像素计。</span>
+      <span>有效帧数反映权重集中程度，实际降噪幅度须通过重复实验测量。</span>
+    </footer>
+    <noscript>请启用 JavaScript 以查看连拍分析。</noscript>
+  </main>
+</body>
+</html>
