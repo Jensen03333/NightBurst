@@ -1,0 +1,21 @@
+{
+  "version": 1, "size": [320, 192], "ref": 3, "frames": 8, "tau": 1.0,
+  "counts": [2, 4, 8], "methods": ["E0", "E7", "R2", "E8", "E8F", "E8G"], "repeats": 12,
+  "eval_scenes": [
+    {"name": "lantern", "title": "河灯夜航", "role": "development", "seed": 77000, "a": 0.00120, "b": 0.000018},
+    {"name": "umbrella", "title": "雨巷花伞", "role": "holdout", "seed": 82000, "a": 0.00105, "b": 0.000014},
+    {"name": "skater", "title": "冰场夜滑", "role": "holdout", "seed": 83000, "a": 0.00066, "b": 0.000007}
+  ],
+  "match": {"target_r2_tau": 0.625, "grid": [0.25,0.375,0.5,0.625,0.75,0.875,1,1.25,1.5,2,3,4],
+            "relative_tolerance": 0.0005, "max_iterations": 12},
+  "acceptance": {
+    "matched_edge_bias_ratio_max": 0.97, "edge_sigma_ratio_max": 1.03,
+    "motion_bias_ratio_max": 1.10, "edge_bias_ratio_max": 1.10,
+    "wall_sigma_ratio_max": 1.05, "dark_sigma_ratio_max": 1.05,
+    "edge_growth_max_px": 0.10, "contrast_ratio_min": 0.98,
+    "motion_neff_min": 1.5, "motion_ref_ge_95_rate_max": 0.40,
+    "wall_vs_e8_max": 0.95, "speedup_vs_e8_min": 2.0,
+    "edge_sigma_vs_e8f_max": 0.99, "edge_bias_vs_e8f_max": 1.05
+  },
+  "timing": {"rounds": 12, "warmup": 2, "methods": ["R2","E8","E8F","E8G"], "full_rounds": 3}
+}
