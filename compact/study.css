@@ -1,0 +1,10 @@
+:root{--paper:#f5f5f0;--night:#172b34;--cyan:#076b65;--warm:#ffbb6d}
+#frames button[aria-pressed=true]{background:#126962}
+#tauLabel{display:none}
+#status .flag{font-size:14px}
+#views,.cap,.footline{font-size:13px}
+#inspector .tag{white-space:nowrap}
+#training .numbers{margin-bottom:1px}
+.measure strong{font-size:clamp(20px,2.2vw,27px)}
+@media (max-width:670px){.right{width:100%;gap:5px}.heading h1{font-size:24px}.measure{padding:0 10px}#frames button{font-size:12px;padding:5px 8px}.cap span{font-size:11px}}
+.photo:disabled{opacity:1;cursor:default}
