@@ -1,0 +1,21 @@
+{
+  "version": 1, "size": [320, 192], "ref": 3, "repeats": 12, "tau": 1.0,
+  "grid": [0.5, 0.75, 1.0, 1.5, 2.5, 4.0, 6.0],
+  "counts": [2, 4, 8],
+  "methods": ["E0", "E1", "E5", "E7", "CTR", "GUARD", "R1"],
+  "scenes": [
+    {"name": "dev", "title": "便利店街口", "role": "development", "variant": 0, "a": 0.00045, "b": 0.000004, "seed": 43000},
+    {"name": "tram", "title": "夜班电车", "role": "holdout", "a": 0.00045, "b": 0.000004, "seed": 44000},
+    {"name": "rain", "title": "雨夜书店", "role": "holdout", "a": 0.00095, "b": 0.000012, "seed": 45000},
+    {"name": "flicker", "title": "闪烁压力测试", "role": "regression", "variant": 3, "a": 0.00045, "b": 0.000004, "seed": 46000}
+  ],
+  "match": ["E7", "R1"],
+  "acceptance": {
+    "dark_sigma_ratio_max": 0.95,
+    "motion_bias_ratio_max": 1.0,
+    "matched_bias_ratio_max": 1.0,
+    "edge_growth_max_px": 0.10,
+    "contrast_ratio_min": 0.98,
+    "motion_neff_min": 1.5
+  }
+}
