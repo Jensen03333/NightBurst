@@ -1,0 +1,23 @@
+{
+  "version": 1, "size": [320, 192], "ref": 3, "frames": 8, "tau": 1.0,
+  "counts": [2, 4, 8], "grid": [0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0],
+  "methods": ["E0", "E7", "R2", "E8"], "repeats": 12,
+  "training": {
+    "scenes": ["street", "tram", "rain", "ferry"],
+    "noise": [[0.00030, 0.000003], [0.00060, 0.000006], [0.00095, 0.000012]],
+    "seed": 61000, "copies": 2, "validation_seed": 64500, "validation_copies": 4,
+    "init_seed": 73191, "patches": 40, "side": 14, "epochs": 14, "batch": 24, "lr": 0.006
+  },
+  "eval_scenes": [
+    {"name": "market", "title": "夜市街口", "role": "validation", "seed": 65000, "a": 0.00075, "b": 0.000008},
+    {"name": "gondola", "title": "雪夜缆车", "role": "holdout", "seed": 66000, "a": 0.00045, "b": 0.000004},
+    {"name": "parade", "title": "鼓灯巡游", "role": "holdout", "seed": 67000, "a": 0.00130, "b": 0.000020}
+  ],
+  "acceptance": {
+    "matched_edge_bias_ratio_max": 0.97, "edge_sigma_ratio_max": 1.03,
+    "motion_bias_ratio_max": 1.10, "edge_bias_ratio_max": 1.10,
+    "wall_sigma_ratio_max": 1.05, "dark_sigma_ratio_max": 1.05,
+    "edge_growth_max_px": 0.10, "contrast_ratio_min": 0.98,
+    "motion_neff_min": 1.5, "motion_ref_ge_95_rate_max": 0.40
+  }
+}
