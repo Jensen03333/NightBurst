@@ -2,7 +2,24 @@
 
 让相机在同一曝光下连续拍八帧。路边招牌需要尽量多的有效观测，刚从行人身后露出的背景则要拒绝错误内容。这里用一组程序生成的夜景街口，沿着每个像素追到原始读数、同色重采样、噪声方差和融合权重。
 
-**第九阶段已完成**　[运动边界与小目标](docs/BOUNDARY.md) 比较 E8.3、仅改边界、仅增局部搜索和 E9。街头乐手身旁的背景位移误差降低 46.81%，通过 15 / 15。迷你巡检车的主体误差降低 59.26%，但两项边缘偏差未达标，通过 13 / 15。E9 保留为实验方案，默认仍用 E7。
+## 第十阶段 · 最终交付
+
+**先打开 [NightBurst.html](NightBurst.html)。** 首页并排展示单帧、直接平均和 E7，可切换参与帧、门宽、倍率和逐帧贡献。「5 分钟演示」可以直接跳到暗墙、遮挡、招牌、同噪声对照和手机鞋面失败点。
+
+| 用途 | 入口 |
+|---|---|
+| 在另一台电脑上快速演示 | 单独复制 `results/release/NightBurst-Preview.html`，用浏览器打开。内嵌合成图、实拍图和复测数据。 |
+| 查阅全部 11 份报告与源码 | 将 `results/release/NightBurst.zip` 完整解压，打开包内的 [NightBurst.html](NightBurst.html)。旁边的 `.sha256` 可检查传输完整性。 |
+| 任意点选与现场运行 | 本机双击 [NightBurst.bat](NightBurst.bat)。在新环境按下文安装依赖，实拍与历史实验另需准备数据。 |
+| 检查交付与准备讲解 | [需求核对表](docs/FINAL_CHECKLIST.md) · [90 秒介绍、5 分钟演示和 10 分钟技术讲解](docs/FINAL_DEMO.md) · [复算过程](docs/FINAL_REPLAY.md) · [打包和核验](docs/FINAL_PACKAGE.md) |
+
+演示文件来自已有结果。Git 只跟踪源码、配置、页面模板和文档，单独检出源码不会带上离线数据。完整离线包带有展示资料和默认合成样例的线性 RAW。原始手机 DNG、环境和大体积中间数组保留在本机完整仓库。
+
+**默认方案为 E7。** 在常规合成咖啡店的八次重复中，暗墙噪声标准差比单帧低 62.64%，运动区平均绝对偏差比直接平均低 93.13%，运动区平均有效帧数为 3.85。全图 RAW PSNR 比单帧低 0.79 dB。同噪声插值比较中，E5 的运动偏差更低。手机实拍缺少干净真值，没有用这些数字评价手机画质。
+
+## 历次实验
+
+**第九阶段对照**　[运动边界与小目标](docs/BOUNDARY.md) 比较 E8.3、仅改边界、仅增局部搜索和 E9。街头乐手身旁的背景位移误差降低 46.81%，通过 15 / 15。迷你巡检车的主体误差降低 59.26%，但两项边缘偏差未达标，通过 13 / 15。E9 保留为实验方案，默认仍用 E7。
 
 **第八阶段对照**　[斜向运动与亚像素配准](docs/SUBPIXEL.md) 比较原配准、仅改运动场、仅改插值及 E8.3。热气球和骑手的运动轮廓位移误差比 E8.2 分别下降 86.55% 和 85.29%，但前者边缘噪声降幅不足，后者的静态误差与同噪声偏差未达到预设要求。两景分别通过 13 / 14 和 12 / 14。手机实拍 64 个辅助帧均沿用原运动场。保留 E7 默认设置。
 
@@ -20,7 +37,7 @@
 
 ## 最快查看
 
-- **先看第九阶段**　双击 [NightBurst-Boundary.bat](NightBurst-Boundary.bat) 或打开 [离线报告](results/boundary/report.html)。在「迷你巡检车」选择「边界得失」，绿色表示位移误差下降，橙色表示上升。再切到「绝对偏差」和「同噪声 · 8 帧」。进入「手机实拍」可查看两处局部修正。
+- **第九阶段**　双击 [NightBurst-Boundary.bat](NightBurst-Boundary.bat) 或打开 [离线报告](results/boundary/report.html)。在「迷你巡检车」选择「边界得失」，绿色表示位移误差下降，橙色表示上升。再切到「绝对偏差」和「同噪声 · 8 帧」。进入「手机实拍」可查看两处局部修正。
 - **第八阶段**　双击 [NightBurst-Subpixel.bat](NightBurst-Subpixel.bat) 或打开 [离线工作台](results/subpixel/report.html)。在「夜班骑手」切换「位移误差」和「噪声波动」，再用「仅配准」与「仅插值」区分两个环节。点图可查新旧投影各自的读数和权重。「配准与速度」列出运动边缘方向、手机回退原因与实测耗时。
 - **第七阶段**　双击 [NightBurst-Steady.bat](NightBurst-Steady.bat) 或打开 [离线工作台](results/steady/report.html)。在「雨巷花伞」切换噪声和偏差图，在「手机实拍」选择「新增色点」或「消失色点」查看变化图。打开「复测与速度」对照四批复测和同机耗时。
 - **第六阶段实验**　双击 [NightBurst-Compact.bat](NightBurst-Compact.bat) 或直接打开 [离线报告](results/compact/report.html)。在「月台快车」切换 E8 和 R2，选择「同噪声 · 8 帧」对照边缘偏差。切到「河灯夜航」查看默认边缘噪声超限，再到「手机实拍」检查鞋面。训练设置与本机耗时见「训练与速度」。
@@ -45,6 +62,8 @@ Set-Location E:\NightBurst
 .\run.bat -m tools.verify_real
 .\run.bat -m tools.real_demo --port 0 --open
 ~~~
+
+第十阶段可用 `run.bat -m delivery.replay --verify` 只读复算默认五种设置，用 `run.bat -m delivery.checks --jobs 2` 核验九个阶段并重跑双帧插值实验。完整的展示页重建、压缩包生成和核验步骤见[交付说明](docs/FINAL_PACKAGE.md)。
 
 第九阶段用 `run.bat -m boundary verify` 独立复算已保存的结果。重做实验及计时使用 `run.bat -m boundary run --jobs 2`，依赖本地手机数据和前序档案。详见 [复现说明](docs/BOUNDARY.md)。
 
@@ -113,6 +132,7 @@ Set-Location E:\NightBurst
 11. [第七阶段运动边缘与孤立色点](docs/STEADY.md)、[实拍判据](docs/STEADY_PHONE.md) 与 [追加噪声复测](docs/STEADY_REPEAT.md)
 12. [第八阶段斜向运动与重采样](docs/SUBPIXEL.md)、[方法和方差公式](docs/SUBPIXEL_METHOD.md)、[实拍触发诊断](docs/SUBPIXEL_PEAKS.md) 与 [计时说明](docs/SUBPIXEL_SPEED.md)
 13. [第九阶段运动边界与小目标](docs/BOUNDARY.md)、[算法](docs/BOUNDARY_METHOD.md)、[独立审计](docs/BOUNDARY_BENCHMARK.md) 和 [实拍复核](docs/BOUNDARY_PHONE.md)
-14. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
+14. [最终交付清单](docs/FINAL_CHECKLIST.md)、[复测](docs/FINAL_REPLAY.md)、[打包](docs/FINAL_PACKAGE.md)与[现场讲稿](docs/FINAL_DEMO.md)
+15. [资料、数据与许可](docs/SOURCES.md) 和 [项目状态与代码复查](PROJECT_STATE.md)
 
 核心实现位于 nightburst。scene 与 synthetic 生成观测并隔离真值，sensor 和 pipeline 负责线性化与显色，align 和 fusion 实现几何与权重，dng 读取外部输入，experiment、metrics、export 和 report 生成证据。web 与 demo 只对本机提供只读查询。

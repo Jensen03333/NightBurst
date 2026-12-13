@@ -1,4 +1,17 @@
-# NightBurst · 第九阶段完成
+# NightBurst · 第十阶段完成，项目交付
+
+2026-12-13　项目保存在 E:\NightBurst。建议先打开[交付首页](NightBurst.html)，点「5 分钟演示」。需要任意坐标现场复算时，在本机用 [NightBurst.bat](NightBurst.bat)。程序沿用默认 E7。
+
+## 交付物与复查
+
+- 本机输出目录为 `results/release/`。单文件预览 NightBurst-Preview.html 可独立展示。完整离线包 NightBurst.zip 内有源码、配置、模型、使用说明、11 份报告、默认合成线性 RAW 与对应元数据。两件成品各配 SHA-256。压缩包根目录的 MANIFEST.json 记录源码 Git 提交及成员摘要。浏览不依赖本机 Python 环境，完整复现另需原始 DNG 和大型中间数组。详见[打包说明](docs/FINAL_PACKAGE.md)。
+- 三路并行分别完成[独立复算](docs/FINAL_REPLAY.md)、归档程序及测试、[演示手册](docs/FINAL_DEMO.md)与[需求核对表](docs/FINAL_CHECKLIST.md)。主线负责九阶段复测、双帧重跑、离线交互首页、单文件预览、集成测试和代码审查。没有新增训练或付费云计算，没有修改历史算法、样本、验收指标和计时记录。
+- [九阶段复核](results/delivery/checks.json)通过。按旧种子重建 32 组输入、160 份结果，检查投影、方差和权重。最大绝对 RAW 重建误差 2.30 × 10⁻⁷。另以独立目录复跑双帧实验，核对测量、亮度剖面、摘要及页面。复核结果表明原记录可以重现。原有未达标实验继续标记为未达标。
+- 便利店样例含十种设置及三个预设位置。与一组手机实拍的三个点合计有 267 条逐帧记录。检查了仅参考帧退化、逐帧取样、统计对照、讲解跳转和窄屏布局。单文件版用解析器检查脚本、图像内容和外部依赖，浏览器交互检查在本机 HTTP 服务中完成。
+- 全项目自动测试 1,436 项通过，新增 98 项。归档核验器对 ZIP 成员、首页动态引用、历史图片、实验记录及 SHA-256 逐项检查。结果目录不纳入 Git。
+- 常规咖啡店中，八帧 E7 使暗墙噪声比 E0 低 62.64%，运动区偏差比 E2 低 93.13%。运动区平均有效帧数 3.85，全图 RAW PSNR 比 E0 低 0.79 dB。相近噪声下 E5 的运动偏差更低。实拍没有干净真值和独立人工盲评。全尺寸手机部署及功耗仍未验证。
+
+## 第九阶段历史记录
 
 2026-12-13　项目保存在 E:\NightBurst。双击 [E9 工作台](NightBurst-Boundary.bat) 可任意点选像素，或打开[离线报告](results/boundary/report.html)。另有[完整结论](docs/BOUNDARY.md)、[算法说明](docs/BOUNDARY_METHOD.md)、[实拍复核](docs/BOUNDARY_PHONE.md)和[逐项判定](results/boundary/decision.json)。默认仍用 E7。
 

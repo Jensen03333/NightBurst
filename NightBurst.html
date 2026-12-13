@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>NightBurst · 手持夜景 RAW 融合</title>
+<link rel="stylesheet" href="delivery/style.css">
+</head>
+<body>
+<header><div class="wrap mast">
+  <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-8 16 16)"><rect x="2" y="2" width="12" height="12" rx="3" fill="#74d7c7"/><rect x="17" y="2" width="12" height="12" rx="3" fill="#f3b268"/><rect x="2" y="17" width="12" height="12" rx="3" fill="#6396d4"/><rect x="17" y="17" width="12" height="12" rx="3" fill="#74d7c7"/></g></svg>NightBurst <small>RAW LAB</small></div>
+  <nav id="pages" aria-label="项目内容"></nav>
+  <button id="guide" class="guide" aria-haspopup="dialog"><span aria-hidden="true">▷</span> 5 分钟演示</button>
+</div></header>
+<main class="wrap">
+  <div id="loading" class="paper"><h1>NightBurst 夜景连拍</h1><p>正在读取本地测量数据。若页面停在这里，请将完整压缩包解压后再打开 NightBurst.html，或直接使用单文件 NightBurst-Preview.html。</p><noscript>交互对比需要浏览器启用 JavaScript。</noscript></div>
+  <section id="demo" hidden>
+    <div class="heading">
+      <div><h1 id="headline"></h1><p id="subtitle"></p></div>
+      <div id="scenes" class="picker" aria-label="数据来源"></div>
+    </div>
+    <section class="lightbox" aria-label="同一视野三种处理结果">
+      <div class="tools">
+        <div class="control"><span id="frameLabel">参与帧</span><div class="buttons" id="count"></div></div>
+        <div class="control" id="tauBox"><span>门宽 τ</span><div class="buttons" id="tau"></div></div>
+        <div class="control zoom"><span>放大</span><div class="buttons" id="zoom"></div></div>
+        <button id="reset">重置</button>
+      </div>
+      <div id="gallery" class="gallery"></div>
+      <div class="under"><div id="positions" class="buttons"></div><span id="coordinate"></span></div>
+    </section>
+    <section class="paper focus">
+      <div class="explain"><div class="eyebrow">E7　/　单点复盘</div><h2 id="site"></h2>
+        <p id="why"></p><div id="quick"></div>
+      </div>
+      <div class="bars"><div class="charthead"><h3>逐帧权重</h3><span>点选色柱或帧号查看读数</span></div>
+        <div id="weights" role="group" aria-label="选择一帧"></div>
+        <div id="reading" aria-live="polite"></div>
+      </div>
+      <details><summary>展开逐帧读数、方差和残差</summary><div id="raw"></div></details>
+    </section>
+    <p class="hint" id="scope"></p>
+  </section>
+  <section id="metrics" hidden>
+    <div class="heading"><div><h1>降噪与运动残影</h1><p>每个场景固定运动，独立加入 8 组噪声。分开看随机波动、系统偏差与细节。</p></div></div>
+    <div id="splits" class="picker"></div>
+    <div id="measurements"></div>
+  </section>
+  <section id="library" hidden>
+    <div class="heading"><div><h1>实验与复现</h1><p id="libraryNote"></p></div></div>
+    <div id="catalog"></div>
+  </section>
+</main>
+<dialog id="tour" aria-labelledby="tourTitle"><div class="charthead"><h2 id="tourTitle">5 分钟演示</h2><button id="close" aria-label="关闭演示提纲">×</button></div><p>点选一段，页面会切换到对应的画面和设置。</p><div id="steps"></div></dialog>
+<footer class="wrap">
+  <div><strong>NightBurst</strong>　默认 E7　·　离线回放</div>
+  <div>实拍来自 <a href="https://www.hdrplusdata.org/dataset.html" target="_blank" rel="noopener">Google HDR+ Burst Photography Dataset</a>，Hasinoff 等，2016<br>裁剪、显色与融合图遵循 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
+</footer>
+<script src="results/delivery/data.js"></script>
+<script src="delivery/portal.js"></script>
+</body>
+</html>
