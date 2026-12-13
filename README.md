@@ -4,7 +4,11 @@
 
 ## 第十阶段 · 最终交付
 
-**先打开 [NightBurst.html](NightBurst.html)。** 首页并排展示单帧、直接平均和 E7，可切换参与帧、门宽、倍率和逐帧贡献。「5 分钟演示」可以直接跳到暗墙、遮挡、招牌、同噪声对照和手机鞋面失败点。
+**[下载单文件演示版](https://github.com/Jensen03333/NightBurst/releases/download/v1.0.0/NightBurst-Preview.html)**（9.6 MiB）　·　**[下载完整离线包](https://github.com/Jensen03333/NightBurst/releases/download/v1.0.0/NightBurst.zip)**（约 614 MiB）　·　[发行说明和 SHA-256 校验文件](https://github.com/Jensen03333/NightBurst/releases/tag/v1.0.0)
+
+演示版下载后直接用浏览器打开。完整包解压后打开 `NightBurst/NightBurst.html`。Git 克隆和 GitHub 的「Download ZIP」只包含源码仓库，文中指向 `results/` 的离线报告和配图请在完整包中查看。
+
+首页并排展示单帧、直接平均和 E7，可切换参与帧、门宽、倍率和逐帧贡献。「5 分钟演示」可以直接跳到暗墙、遮挡、招牌、同噪声对照和手机鞋面失败点。
 
 | 用途 | 入口 |
 |---|---|
