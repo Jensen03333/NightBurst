@@ -1,0 +1,15 @@
+:root{--night:#122939;--paper:#f3f6f5;--cyan:#086e66;--mint:#9fe6d0}
+#training .block>p:first-of-type{margin-top:8px}
+#base.choices{gap:2px}
+#base.choices button{padding-inline:6px}
+#training tr:last-child td{font-weight:600}
+#training table{font-variant-numeric:tabular-nums}
+#training .grid td,#training .grid th{padding-inline:5px}
+#aboutB{letter-spacing:0}
+@media(max-width:1170px){#captionA{display:none}.cap{flex-wrap:wrap}.cap #base{flex-wrap:wrap}}
+@media(max-width:920px){#base.choices button{font-size:12px;padding-inline:4px}.imagebar{flex-wrap:wrap;gap:6px}#views{flex-wrap:wrap}.cap #aboutB{font-size:11px}}
+@media(max-width:670px){#views button{font-size:12px;padding-inline:5px}#training h2{font-size:16px}.heading p{font-size:14px}}
+.scale.viridis::before{background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)}
+.cap span#captionA.regions{display:inline;font-family:var(--num),"Microsoft YaHei";white-space:normal}
+@media(min-width:671px) and (max-width:980px){.panes .cap{height:62px;align-content:center;row-gap:3px}.cap #aboutB{white-space:normal}}
+@media(max-width:450px){.bar nav{gap:1px}.bar nav button{font-size:11px;padding-inline:3px}.bar .word{font-size:15px}.footline{flex-wrap:wrap}.footline .choices{flex-wrap:wrap}}
