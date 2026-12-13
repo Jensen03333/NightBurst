@@ -1,0 +1,22 @@
+{
+  "version": 1, "size": [320, 192], "ref": 3, "frames": 8, "tau": 1.0,
+  "counts": [2, 4, 8], "methods": ["E0", "R2", "E8G", "E8H", "EDGE", "LOCAL", "E9"], "repeats": 12,
+  "eval_scenes": [
+    {"name": "courier", "title": "夜班骑手", "role": "development", "task": "boundary", "seed": 92000, "a": 0.00115, "b": 0.000016},
+    {"name": "busker", "title": "街头乐手", "role": "holdout", "task": "boundary", "seed": 101000, "a": 0.00110, "b": 0.000015},
+    {"name": "rover", "title": "迷你巡检车", "role": "holdout", "task": "small", "seed": 102000, "a": 0.00095, "b": 0.000013}
+  ],
+  "match": {"target_r2_tau": 0.625, "grid": [0.25,0.375,0.5,0.625,0.75,0.875,1,1.25,1.5,2,3,4],
+            "relative_tolerance": 0.0005, "max_iterations": 12},
+  "acceptance": {
+    "matched_edge_bias_ratio_max": 0.97, "edge_sigma_ratio_max": 1.03,
+    "motion_bias_ratio_max": 1.10, "edge_bias_ratio_max": 1.10,
+    "wall_sigma_ratio_max": 1.05, "dark_sigma_ratio_max": 1.05,
+    "edge_growth_max_px": 0.10, "contrast_ratio_min": 0.98,
+    "motion_neff_min": 1.5, "motion_ref_ge_95_rate_max": 0.40,
+    "moving_epe_vs_e8g_max": 0.80, "static_epe_growth_max_px": 0.10,
+    "edge_sigma_vs_e8h_max": 1.03, "edge_bias_vs_e8h_max": 1.05,
+    "task_epe_vs_e8h_max": 0.75
+  },
+  "timing": {"warmup": 1, "full_rounds": 3, "methods": ["E8H","E9"]}
+}
